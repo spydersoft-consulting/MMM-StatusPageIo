@@ -1,4 +1,4 @@
-import fetch, { Response } from "node-fetch";
+import axios from "axios";
 import { LogWrapper } from "../utilities/LogWrapper";
 import { DataConfig } from "../types/Config";
 import * as StatusPage from "../types/StatusPage";
@@ -36,12 +36,10 @@ export class StatusPageService {
     }
     this.pending = true;
     const url = "https://" + this.dataConfig.pageId + ".statuspage.io/api/v2/summary.json";
-    return fetch(url, {
-      method: "get"
-    })
-      .then(this.checkFetchStatus)
-      .then((response) => response.json())
-      .then((responseData: StatusPage.Summary) => {
+    return axios
+      .get<StatusPage.Summary>(url)
+      .then((response) => {
+        const responseData = response.data;
         this.logger.info("Processing data");
         const incidents: Display.Incident[] = [];
         responseData.incidents.forEach((incident) => {
@@ -78,13 +76,5 @@ export class StatusPageService {
       .finally(() => {
         this.pending = false;
       });
-  }
-
-  checkFetchStatus(response: Response) {
-    if (response.ok) {
-      return response;
-    } else {
-      throw Error(response.statusText);
-    }
   }
 }

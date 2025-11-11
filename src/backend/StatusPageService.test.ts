@@ -1,4 +1,3 @@
-import { Response } from "node-fetch";
 import { LogWrapper } from "../utilities/LogWrapper";
 import { StatusPageService } from "./StatusPageService";
 
@@ -16,12 +15,9 @@ jest.mock("../utilities/LogWrapper", () => {
   };
 });
 
-describe("Functions in prometheus-service", function () {
-  describe("checkFetchStatus", function () {
-    it(`for a string should return an array`, function () {
-      const testResponse: Response = new Response('{ data: { name: "Test Response" }      }"', {
-        status: 200
-      });
+describe("Functions in StatusPageService", function () {
+  describe("StatusPageService instantiation", function () {
+    it(`should create a StatusPageService instance`, function () {
       const service = new StatusPageService(
         {
           pageId: "123",
@@ -31,7 +27,8 @@ describe("Functions in prometheus-service", function () {
         new LogWrapper("TEST", undefined)
       );
 
-      expect(service.checkFetchStatus(testResponse)).toBe(testResponse);
+      expect(service).toBeDefined();
+      expect(service.dataConfig.pageId).toBe("123");
     });
   });
 });
